@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ScriptType {
+  STORYBOARD
+  OUTLINE
+}
+
+model Script {
+  id          String     @id @default(cuid())
+  title       String
+  description String?
+  type        ScriptType
+  content     Json
+  tags        String[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  generatedPrompts GeneratedPrompt[]
+
+  @@index([type])
+  @@index([createdAt])
+}
+
+model GeneratedPrompt {
+  id        String   @id @default(cuid())
+  scriptId  String
+  script    Script   @relation(fields: [scriptId], references: [id], onDelete: Cascade)
+  shotIndex Int?
+  prompt    String
+  createdAt DateTime @default(now())
+
+  @@index([scriptId])
+}
+
+model Template {
+  id             String     @id @default(cuid())
+  title          String
+  description    String
+  type           ScriptType
+  content        Json
+  category       String
+  tags           String[]
+  examplePrompts Json
+  tips           String?
+  createdAt      DateTime   @default(now())
+
+  @@index([category])
+}
